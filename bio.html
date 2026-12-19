@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biology Board Practice</title>
+<style>
+  body { font-family: sans-serif; background: #eef7f1; margin: 0; padding: 16px;
+         display: flex; justify-content: center; }
+  .card { background: #fff; padding: 22px; border-radius: 16px; max-width: 520px;
+          width: 100%; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+  h2 { margin-top: 0; color: #1b5e20; }
+  .tag { display: inline-block; background: #c8e6c9; color: #1b5e20; padding: 3px 10px;
+         border-radius: 10px; font-size: 13px; }
+  .opt { display: block; width: 100%; text-align: left; padding: 12px; margin: 8px 0;
+         border: 2px solid #ddd; border-radius: 10px; background: #fff;
+         font-size: 16px; cursor: pointer; }
+  .good { background: #c8e6c9; border-color: #2e7d32; }
+  .bad { background: #ffcdd2; border-color: #c62828; }
+  .go { background: #2e7d32; color: #fff; border: 0; padding: 12px 24px; font-size: 17px;
+        border-radius: 10px; cursor: pointer; margin-top: 10px; }
+  #exp { background: #fff8e1; padding: 10px; border-radius: 8px; margin-top: 8px; }
+  .hidden { display: none; }
+  .bar { height: 8px; background: #ddd; border-radius: 4px; margin-bottom: 14px; }
+  .fill { height: 8px; background: #2e7d32; border-radius: 4px; width: 0; }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <div id="home">
+    <h2>Class 12 Biology Practice</h2>
+    <p>20 questions on frequently asked board topics: Reproduction, Genetics, Evolution, Biotechnology, Ecology and Human Welfare. Tap an answer to see the reason.</p>
+    <p id="best"></p>
+    <button class="go" id="start">Start Test</button>
+  </div>
+
+  <div id="quiz" class="hidden">
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <span class="tag" id="ch"></span>
+    <h3 id="q"></h3>
+    <div id="opts"></div>
+    <div id="exp" class="hidden"></div>
+    <button class="go hidden" id="next">Next</button>
+  </div>
+
+  <div id="end" class="hidden">
+    <h2 id="score"></h2>
+    <p id="stars"></p>
+    <h3>Chapter-wise result</h3>
+    <div id="chres"></div>
+    <p id="weak"></p>
+    <button class="go" id="again">Try Again</button>
+  </div>
+
+</div>
+
+<script>
+const Q = [
+ {c:"Reproduction", q:"In double fertilisation, fusion of one male gamete with the two polar nuclei forms:", o:["Zygote","Primary endosperm nucleus","Synergid","Antipodal cells"], a:1, e:"Syngamy gives the diploid zygote. Triple fusion gives the triploid primary endosperm nucleus."},
+ {c:"Reproduction", q:"The hormone surge that triggers ovulation is of:", o:["FSH","LH","Progesterone","Oxytocin"], a:1, e:"A mid-cycle surge of LH (with FSH) causes the Graafian follicle to rupture and release the ovum."},
+ {c:"Reproduction", q:"Copper-T prevents pregnancy mainly because copper ions:", o:["Stop ovulation","Suppress sperm motility and fertilising capacity","Kill the ovum","Thicken the uterine wall"], a:1, e:"Cu ions released by the IUD suppress sperm motility and the fertilising ability of sperm."},
+ {c:"Reproduction", q:"Amniocentesis is used to:", o:["Detect genetic disorders in the foetus","Treat infertility","Increase sperm count","Help in normal delivery"], a:0, e:"Foetal cells in amniotic fluid are tested for chromosomal and genetic disorders. Its misuse for sex determination is illegal in India."},
+ {c:"Genetics", q:"A cross between a heterozygous tall plant (Tt) and a dwarf plant (tt) gives a phenotypic ratio of:", o:["3:1","1:1","1:2:1","9:3:3:1"], a:1, e:"Test cross: Tt x tt gives Tt and tt in equal numbers, so 1 tall : 1 dwarf."},
+ {c:"Genetics", q:"A carrier mother and a normal father have a son. What is the chance he is haemophilic?", o:["0%","25%","50%","100%"], a:2, e:"Haemophilia is X-linked recessive. The son gets his X from the mother, who has a 50% chance of passing the affected X."},
+ {c:"Genetics", q:"Okazaki fragments are formed on the:", o:["Leading strand","Lagging strand","mRNA","tRNA"], a:1, e:"The lagging strand is made discontinuously in short fragments, later joined by DNA ligase."},
+ {c:"Genetics", q:"In the lac operon, the inducer is:", o:["Repressor protein","Lactose (allolactose)","Operator","RNA polymerase"], a:1, e:"Lactose binds the repressor, which then leaves the operator so transcription can proceed."},
+ {c:"Genetics", q:"Semi-conservative replication of DNA was experimentally proved by:", o:["Griffith","Hershey and Chase","Meselson and Stahl","Watson and Crick"], a:2, e:"Meselson and Stahl used E. coli grown in heavy nitrogen (15N) and then normal nitrogen."},
+ {c:"Genetics", q:"Down syndrome is caused by:", o:["Monosomy of chromosome 21","Trisomy of chromosome 21","Absence of a Y chromosome","Extra X chromosome"], a:1, e:"Trisomy 21 gives 47 chromosomes. Turner syndrome (XO) and Klinefelter syndrome (XXY) are the sex chromosome ones."},
+ {c:"Evolution", q:"The forelimbs of a whale and a bat are examples of:", o:["Analogous organs","Homologous organs","Vestigial organs","Convergent evolution"], a:1, e:"Same basic structure but different functions, so homologous organs showing divergent evolution."},
+ {c:"Evolution", q:"If the frequency of allele q is 0.3 in a population in Hardy-Weinberg equilibrium, the frequency of heterozygotes is:", o:["0.21","0.42","0.49","0.09"], a:1, e:"p = 0.7, so 2pq = 2 x 0.7 x 0.3 = 0.42."},
+ {c:"Biotechnology", q:"Restriction endonucleases cut DNA at:", o:["Random sites","Specific palindromic sequences","Only the ends","Only RNA"], a:1, e:"Each enzyme recognises a specific palindromic nucleotide sequence, for example EcoRI cuts at GAATTC."},
+ {c:"Biotechnology", q:"The enzyme used in PCR because it is stable at high temperature is:", o:["DNA ligase","Taq polymerase","Helicase","Exonuclease"], a:1, e:"Taq polymerase comes from the bacterium Thermus aquaticus and survives the denaturation step."},
+ {c:"Biotechnology", q:"Bt cotton is resistant to:", o:["Bollworms","Viral diseases","Drought","Nematodes only"], a:0, e:"It carries the cry gene from Bacillus thuringiensis, which makes a toxin that kills bollworm larvae."},
+ {c:"Ecology", q:"Primary productivity of an ecosystem is the:", o:["Biomass eaten by herbivores","Rate of organic matter produced by producers","Total number of species","Energy lost as heat"], a:1, e:"It is the amount of organic matter produced by producers per unit area per unit time."},
+ {c:"Ecology", q:"According to the 10 percent law, the energy passed to the next trophic level is about:", o:["1%","10%","50%","90%"], a:1, e:"Only about 10% of energy moves up each level; the rest is lost mainly as heat in respiration."},
+ {c:"Ecology", q:"An interaction in which one species benefits and the other is neither harmed nor benefited is:", o:["Mutualism","Commensalism","Parasitism","Competition"], a:1, e:"Example: orchid growing on a mango branch."},
+ {c:"Ecology", q:"Which of these is a biodiversity hotspot in India?", o:["Western Ghats","Thar Desert","Gangetic Plains","Deccan Plateau"], a:0, e:"Hotspots in India include the Western Ghats, the Himalaya and Indo-Burma."},
+ {c:"Human Welfare", q:"Malignant malaria is caused by:", o:["Plasmodium vivax","Plasmodium falciparum","Entamoeba histolytica","Trypanosoma"], a:1, e:"P. falciparum causes the most dangerous form. Plasmodium is spread by the female Anopheles mosquito."}
+];
+
+const $ = id => document.getElementById(id);
+let list, i, score, by;
+
+function shuffle(a){ a = a.slice(); for (let k=a.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); [a[k],a[j]]=[a[j],a[k]]; } return a; }
+
+function showBest(){ const b = localStorage.getItem("bioBest"); $("best").textContent = b ? "Your best score: " + b + " / " + Q.length : ""; }
+showBest();
+
+$("start").onclick = begin;
+$("again").onclick = begin;
+
+function begin(){
+  list = shuffle(Q); i = 0; score = 0; by = {};
+  $("home").classList.add("hidden"); $("end").classList.add("hidden");
+  $("quiz").classList.remove("hidden");
+  show();
+}
+
+function show(){
+  const x = list[i];
+  $("fill").style.width = (i / list.length * 100) + "%";
+  $("ch").textContent = x.c + "  |  Q " + (i+1) + " of " + list.length;
+  $("q").textContent = x.q;
+  $("exp").classList.add("hidden"); $("next").classList.add("hidden");
+  $("opts").innerHTML = "";
+  x.o.forEach((t, k) => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.textContent = t;
+    b.onclick = () => pick(k);
+    $("opts").appendChild(b);
+  });
+}
+
+function pick(k){
+  const x = list[i], bs = $("opts").children;
+  by[x.c] = by[x.c] || [0,0];
+  by[x.c][1]++;
+  if (k === x.a){ score++; by[x.c][0]++; }
+  for (let j=0;j<bs.length;j++){ bs[j].disabled = true; if (j===x.a) bs[j].classList.add("good"); }
+  if (k !== x.a) bs[k].classList.add("bad");
+  $("exp").textContent = x.e; $("exp").classList.remove("hidden");
+  $("next").textContent = (i === list.length-1) ? "See Result" : "Next";
+  $("next").classList.remove("hidden");
+}
+
+$("next").onclick = () => { i++; if (i < list.length) show(); else finish(); };
+
+function finish(){
+  $("quiz").classList.add("hidden"); $("end").classList.remove("hidden");
+  $("score").textContent = "You scored " + score + " / " + list.length;
+  const pct = score / list.length;
+  $("stars").textContent = pct >= 0.9 ? "⭐⭐⭐ Excellent!" : pct >= 0.7 ? "⭐⭐ Good work!" : pct >= 0.5 ? "⭐ Keep going!" : "Revise and try again, you will get there.";
+  const best = +localStorage.getItem("bioBest") || 0;
+  if (score > best) localStorage.setItem("bioBest", score);
+  let html = "", weak = [];
+  for (const c in by){
+    const r = by[c];
+    html += "<p>" + c + ": " + r[0] + " / " + r[1] + "</p>";
+    if (r[0] / r[1] < 0.6) weak.push(c);
+  }
+  $("chres").innerHTML = html;
+  $("weak").textContent = weak.length ? "Revise these first: " + weak.join(", ") : "No weak chapters this time. Great!";
+}
+</script>
+</body>
+</html>
